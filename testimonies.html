@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activities | Caregiver Team</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/activities.css">
+<link rel="stylesheet" href="css/refinements.css">
+<meta name="description" content="Explore photos, videos and highlights from Caregiver Team caregiver support activities.">
+<link rel="stylesheet" href="css/accessibility.css">
+<link rel="canonical" href="activities.html">
+<meta name="robots" content="noindex,follow">
+</head>
+<body data-default-section="" data-legacy-route="true" data-page="activities">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="header-inner">
+<a class="brand" href="index.html">
+<img class="p3h-logo" src="assets/images/p3h%20logo.png" alt="Caregiver Team - Humanistic Hands and Heart" width="1254" height="1254">
+<span class="programme-brand">
+<img src="assets/images/tzu-chi-foundation.png" alt="Tzu Chi Foundation" width="1254" height="1254">
+</span>
+</a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu</button>
+<nav class="main-nav" id="main-nav" aria-label="Main navigation"><ul><li><a data-page-link="home" href="index.html">Home</a></li>
+<li><a data-page-link="journey" href="caregiving-journey.html">Your journey</a></li>
+<li><a data-page-link="activities" href="activities.html" aria-current="page">Activities</a></li>
+<li><a data-page-link="eligibility" href="eligibility.html">Eligibility</a></li>
+<li><a data-page-link="resources" href="resources.html">Resources &amp; FAQs</a></li>
+<li><a class="nav-contact" data-page-link="contact" href="contact.html">Contact</a></li></ul></nav>
+</div>
+</header>
+<aside class="reading-tools" aria-label="Reading options"><div class="container reading-tools-inner">
+<div class="language-options" data-site-language-controls hidden role="group" aria-label="Website language"><button type="button" data-language-button="en" lang="en-SG" aria-pressed="true">English</button><button type="button" data-language-button="zh" lang="zh-Hans-SG" aria-pressed="false">&#20013;&#25991;</button></div>
+<div class="reading-controls" data-reading-controls hidden><span>Text size</span><button type="button" data-size-action="decrease"><span aria-hidden="true">&#8722;</span><span class="sr-only" data-language="en" lang="en">Decrease text size</span><span class="sr-only" data-language="zh" hidden lang="zh-Hans-SG">&#32553;&#23567;&#23383;&#21495;</span></button><button type="button" data-size-action="increase"><span aria-hidden="true">+</span><span class="sr-only" data-language="en" lang="en">Increase text size</span><span class="sr-only" data-language="zh" hidden lang="zh-Hans-SG">&#25918;&#22823;&#23383;&#21495;</span></button><button type="button" data-size-reset>Reset to default</button></div>
+</div></aside>
+<main id="main">
+<section class="page-hero">
+<div class="container">
+<p class="eyebrow">Together at Caregiver Team</p>
+<h1>Activities and highlights</h1>
+<p>Discover moments from our caregiver support activities, community gatherings and wellness sessions.</p>
+<div class="button-row page-jumps"><a class="button" href="#activity-gallery">Browse activity photos</a><a class="button button-secondary" href="#testimonials">Caregiver testimonials</a><button class="button button-secondary staff-access-button" type="button" id="staff-access" aria-controls="staff-panel" aria-expanded="false">Staff access</button></div>
+
+</div>
+</section>
+<section class="section staff-section" id="staff-panel" aria-labelledby="staff-heading" hidden>
+<div class="container"><div class="staff-editor">
+<div class="staff-heading"><div><p class="eyebrow">Staff only</p><h2 id="staff-heading">Manage activity photos</h2></div><button class="button button-secondary" type="button" id="staff-close">Close</button></div>
+<p id="staff-status" role="status" aria-live="polite" data-i18n-dynamic></p>
+<form id="staff-login" class="form-grid">
+<label for="staff-code">Staff access code</label><input id="staff-code" name="code" type="password" autocomplete="current-password" maxlength="128" required>
+<div><button class="button" type="submit">Sign in</button></div>
+</form>
+<div id="staff-workspace" hidden>
+<div class="staff-session"><p>Your staff session lasts 30 minutes.</p><button class="button button-secondary" type="button" id="staff-logout">Sign out</button></div>
+<div class="staff-manager"><div class="staff-heading"><h3>Existing activities</h3><button type="button" class="button button-secondary" id="reload-activities">Reload activities</button></div><div id="managed-activities" class="grid grid-2" data-i18n-dynamic></div></div>
+<h3 id="activity-editor-heading" data-i18n-dynamic></h3>
+<form id="activity-publish" class="form-grid">
+<div class="grid grid-2"><label>Activity title<input name="title" maxlength="120" required></label><label>Chinese title (optional)<input name="titleZh" maxlength="120" lang="zh-Hans-SG"></label></div>
+<label>Activity date<input type="date" name="date" required></label>
+<div class="grid grid-2"><label>Description (optional)<textarea name="description" maxlength="1000"></textarea></label><label>Chinese description (optional)<textarea name="descriptionZh" maxlength="1000" lang="zh-Hans-SG"></textarea></label></div>
+<label for="activity-photos">Activity photos</label><p id="photo-guidance">Choose up to six JPEG or PNG photos, each 3 MB or less. Add a caption describing each photo.</p>
+<input id="activity-photos" name="photos" type="file" accept="image/jpeg,image/png" multiple aria-describedby="photo-guidance">
+<div id="photo-previews" class="grid grid-2" aria-live="polite" data-i18n-dynamic></div>
+<label class="staff-consent"><input type="checkbox" name="consent" required><span>I confirm these photos are approved for public sharing.</span></label>
+<div class="button-row"><button class="button" type="submit" id="publish-activity" data-i18n-dynamic>Publish photos</button><button class="button button-secondary" type="button" id="cancel-activity-edit" hidden>Cancel editing</button></div>
+</form>
+</div>
+</div></div>
+</section>
+<section class="section">
+<div class="container">
+<div class="section-intro" id="activity-gallery"><h2>A closer look at Caregiver Team</h2><p>Browse photos from our activities. Use the arrows to explore each event.</p></div>
+<p id="published-status" role="status" data-i18n-dynamic></p>
+<div class="activity-grid">
+<article class="activity-card" aria-labelledby="event-0">
+<div class="activity-slideshow" role="region" aria-roledescription="carousel" aria-label="Forest Bathing photos" tabindex="0">
+<div class="activity-photos">
+<img class="activity-slide" src="assets/images/activities%20media/Forest%20Bathing.jpg" alt="Forest Bathing — photo 1" loading="lazy" decoding="async">
+<img class="activity-slide" src="assets/images/activities%20media/Forest%20Bathing%202.jpeg" alt="Forest Bathing — photo 2" loading="lazy" decoding="async">
+</div>
+<div class="activity-controls" hidden>
+<button type="button" data-direction="-1" aria-label="Previous photo of Forest Bathing">&#8592;</button>
+<p data-i18n-dynamic class="activity-counter" aria-live="polite" aria-atomic="true">Photo 1 of 2</p>
+<button type="button" data-direction="1" aria-label="Next photo of Forest Bathing">&#8594;</button>
+</div>
+</div>
+<div class="activity-caption"><h2 id="event-0">Forest Bathing</h2><p>2 photos</p></div>
+</article>
+<article class="activity-card" aria-labelledby="event-1">
+<div class="activity-slideshow" role="region" aria-roledescription="carousel" aria-label="Memory Scrapbooking with RP photos" tabindex="0">
+<div class="activity-photos">
+<img class="activity-slide" src="assets/images/activities%20media/Memory%20Scrapbooking%20with%20RP.jpg" alt="Memory Scrapbooking with RP — photo 1" loading="lazy" decoding="async">
+<img class="activity-slide" src="assets/images/activities%20media/Memory%20Scrapbooking%20with%20RP%20(2).jpg" alt="Memory Scrapbooking with RP — photo 2" loading="lazy" decoding="async">
+<img class="activity-slide" src="assets/images/activities%20media/Memory%20Scrapbooking%20with%20RP%20(3).jpg" alt="Memory Scrapbooking with RP — photo 3" loading="lazy" decoding="async">
+</div>
+<div class="activity-controls" hidden>
+<button type="button" data-direction="-1" aria-label="Previous photo of Memory Scrapbooking with RP">&#8592;</button>
+<p data-i18n-dynamic class="activity-counter" aria-live="polite" aria-atomic="true">Photo 1 of 3</p>
+<button type="button" data-direction="1" aria-label="Next photo of Memory Scrapbooking with RP">&#8594;</button>
+</div>
+</div>
+<div class="activity-caption"><h2 id="event-1">Memory Scrapbooking with RP</h2><p>3 photos</p></div>
+</article>
+<article class="activity-card" aria-labelledby="event-2">
+<div class="activity-slideshow" role="region" aria-roledescription="carousel" aria-label="MINDS Caregiver Carnival photos" tabindex="0">
+<div class="activity-photos">
+<img class="activity-slide" src="assets/images/activities%20media/MINDS%20Caregiver%20Carnival.jpg" alt="MINDS Caregiver Carnival — photo 1" loading="lazy" decoding="async">
+<img class="activity-slide" src="assets/images/activities%20media/MINDS%20Caregiver%20Carnival%20(2).jpg" alt="MINDS Caregiver Carnival — photo 2" loading="lazy" decoding="async">
+<img class="activity-slide" src="assets/images/activities%20media/MINDS%20Caregiver%20Carnival%20(3).jpg" alt="MINDS Caregiver Carnival — photo 3" loading="lazy" decoding="async">
+</div>
+<div class="activity-controls" hidden>
+<button type="button" data-direction="-1" aria-label="Previous photo of MINDS Caregiver Carnival">&#8592;</button>
+<p data-i18n-dynamic class="activity-counter" aria-live="polite" aria-atomic="true">Photo 1 of 3</p>
+<button type="button" data-direction="1" aria-label="Next photo of MINDS Caregiver Carnival">&#8594;</button>
+</div>
+</div>
+<div class="activity-caption"><h2 id="event-2">MINDS Caregiver Carnival</h2><p>3 photos</p></div>
+</article>
+<article class="activity-card" aria-labelledby="event-3">
+<div class="activity-slideshow" role="region" aria-roledescription="carousel" aria-label="Reminiscence Mid Autumn Celebration photos" tabindex="0">
+<div class="activity-photos">
+<img class="activity-slide" src="assets/images/activities%20media/Reminiscence%20Mid%20Autumn%20Celebration.jpg" alt="Reminiscence Mid Autumn Celebration — photo 1" loading="lazy" decoding="async">
+<img class="activity-slide" src="assets/images/activities%20media/Reminiscence%20Mid%20Autumn%20Celebration%20(2).jpg" alt="Reminiscence Mid Autumn Celebration — photo 2" loading="lazy" decoding="async">
+</div>
+<div class="activity-controls" hidden>
+<button type="button" data-direction="-1" aria-label="Previous photo of Reminiscence Mid Autumn Celebration">&#8592;</button>
+<p data-i18n-dynamic class="activity-counter" aria-live="polite" aria-atomic="true">Photo 1 of 2</p>
+<button type="button" data-direction="1" aria-label="Next photo of Reminiscence Mid Autumn Celebration">&#8594;</button>
+</div>
+</div>
+<div class="activity-caption"><h2 id="event-3">Reminiscence Mid Autumn Celebration</h2><p>2 photos</p></div>
+</article>
+</div>
+<a class="button button-secondary activity-contact" href="contact.html">Ask About Upcoming Activities</a>
+</div>
+</section>
+<section class="section caregiver-voices" id="testimonials" aria-labelledby="voices-heading">
+  <div class="container">
+    <div class="section-heading">
+      <p class="eyebrow">Caregiver testimonials</p>
+      <h2 id="voices-heading">In caregivers’ own words</h2>
+    </div>
+    <div class="voice-grid">
+      <article>
+        <p class="eyebrow">Caregiver testimonial</p>
+        <h3>Care for Mum, Support for Me</h3>
+        <p>67-year-old Mdm Tay underwent knee surgery three months ago. Despite her recovery, she continues to visit her 88-year-old mother, who suffered a stroke, several times a week.</p>
+        <p>Whenever the domestic helper took leave, Mdm Tay would step in to care for her mother. Worried about leaving her mother without care, she hesitated to undergo surgery despite her worsening knee pain.</p>
+        <p>With the P3H team’s help, a relief caregiver was arranged to look after her mother, allowing Mdm Tay to undergo surgery with peace of mind. Now, with her mother cared for and her surgery behind her, she feels less stressed and much more cheerful.</p>
+        <p class="voice-attribution">— Mdm Tay, 67</p>
+      </article>
+      <article>
+        <p class="eyebrow">Caregiver testimonial</p>
+        <h3>Finding Support Along the Caregiving Journey</h3>
+        <p>Mr Lim has been visiting Tzu Chi SEEN (Nanyang) for four years and has experienced the support it brings to the community.</p>
+        <p>His wife has Parkinson’s disease and dementia and relies on a wheelchair. Before hiring a domestic helper, he cared for her alone for six years. He shares that caregiving requires patience and empathy, but often leaves caregivers with little time for themselves.</p>
+        <p>The senior centre gives him a space to relax, make friends and join activities, helping him feel less lonely and regain his sense of worth. Through P3H, he also receives emotional and financial support and has someone to listen to him.</p>
+        <p class="voice-attribution">— Mr Lim</p>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer"><div class="container footer-grid">
+<div><h2>Caregiver Team</h2><p>Humanistic Hands and Heart.<br>A caregiver support programme by Tzu Chi Singapore.</p></div>
+<div><h3>Care for the caregiver</h3><p>Support for different stages of caring.</p><a href="caregiving-journey.html">Your caregiving journey</a><br><a href="caregiving-journey.html#young-caregivers">Young caregivers</a></div>
+<div><h3>Speak with the team</h3><p>Monday to Friday, 9am&ndash;5pm</p><a href="contact.html">Contact &amp; registration &rarr;</a></div>
+</div><div class="container footer-bottom"><small>Practical help, room to recharge and a community that understands.</small></div></footer>
+<script src="js/translations.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/main.js">
+</script>
+
+<script src="js/activities.js"></script>
+<script src="js/activity-publishing.js"></script>
+</body>
+</html>

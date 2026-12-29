@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Navigation regression checks</title></head>
+<body><h1>Navigation regression checks</h1><pre id="results">Running...</pre><iframe title="Website under test" style="width:100%;height:850px;border:0"></iframe>
+<script>
+(async () => {
+  const results = [], frame = document.querySelector('iframe');
+  const options = new URLSearchParams(location.search);
+  if (options.get('width')) frame.style.width = `${Number(options.get('width'))}px`;
+  const check = (name, value) => {
+    results.push(`${value ? 'PASS' : 'FAIL'}: ${name}`);
+    document.querySelector('#results').textContent = results.join('\n');
+  };
+  let visit = 0;
+  const tick = () => new Promise(resolve => setTimeout(resolve, 100));
+  async function load(path) {
+    const [page, hash] = path.split('#');
+    await new Promise(resolve => { frame.onload = resolve; frame.src = `../${page}${page.includes('?') ? '&' : '?'}navigation-check=${++visit}${hash ? '#' + hash : ''}`; });
+    await tick();
+    return frame.contentDocument;
+  }
+  for (const oldPage of ['assistance.html', 'streams/stream-1.html']) {
+    await load(`${oldPage}?lang=zh#financial-support`);
+    for (let attempt = 0; attempt < 30 && !frame.contentDocument.querySelector('#financial-support')?.open; attempt++) await tick();
+    check(`${oldPage}: old grant bookmarks reach the Resources catalogue`, frame.contentWindow.location.pathname.endsWith('/resources.html') && frame.contentDocument.querySelector('#financial-support')?.open);
+    check(`${oldPage}: redirected bookmarks retain Chinese`, frame.contentDocument.documentElement.lang === 'zh-Hans-SG');
+  }
+  let doc = await load('index.html?lang=en');
+  if (options.has('preview')) {
+    document.querySelector('h1').hidden = true;
+    document.querySelector('#results').hidden = true;
+    document.body.style.margin = '0';
+    frame.style.display = 'block';
+    return;
+  }
+  check('Requested mobile viewport is exact', !options.get('width') || frame.contentWindow.innerWidth === Number(options.get('width')));
+  check('Home emphasises all four pillars', doc.querySelectorAll('.pillar-card').length === 4);
+  check('Home uses Caregiver Team naming', doc.title === 'Home | Caregiver Team' && !doc.body.textContent.includes('P3H') && [...doc.images].every(image => !image.alt.includes('P3H')));
+  check('Home avoids repeated support links and the games button', !doc.body.textContent.includes('Find out who Caregiver Team supports') && !doc.querySelector('a[href="https://crystal-games.healthy-tec.com/"]'));
+  const textSizeButtons = [...doc.querySelectorAll('[data-reading-controls] [data-size-action]')];
+  const decreaseTextButton = doc.querySelector('[data-size-action="decrease"]');
+  const increaseTextButton = doc.querySelector('[data-size-action="increase"]');
+  const bubbleStyle = frame.contentWindow.getComputedStyle(decreaseTextButton);
+  const bubbleBox = decreaseTextButton.getBoundingClientRect();
+  check('Text-size controls are accessible circular bubbles', textSizeButtons.length === 2 && decreaseTextButton.querySelector('[aria-hidden="true"]')?.textContent === '−' && increaseTextButton.querySelector('[aria-hidden="true"]')?.textContent === '+' && decreaseTextButton.querySelector('[data-language="en"]')?.textContent === 'Decrease text size' && increaseTextButton.querySelector('[data-language="en"]')?.textContent === 'Increase text size' && decreaseTextButton.querySelector('[data-language="zh"]')?.textContent === '缩小字号' && increaseTextButton.querySelector('[data-language="zh"]')?.textContent === '放大字号' && bubbleStyle.borderRadius === '50%' && bubbleBox.width >= 44 && bubbleBox.height >= 44);
+  check('Print page button is removed', !doc.querySelector('[data-print]'));
+  for (let click = 0; click < 20; click++) decreaseTextButton.click();
+  const minTextSize = parseFloat(frame.contentWindow.getComputedStyle(doc.body).fontSize);
+  const isAtMin = doc.documentElement.dataset.textScale === '80' && decreaseTextButton.disabled;
+  increaseTextButton.click();
+  const firstTextStep = parseFloat(frame.contentWindow.getComputedStyle(doc.body).fontSize);
+  increaseTextButton.click();
+  const secondTextStep = parseFloat(frame.contentWindow.getComputedStyle(doc.body).fontSize);
+  decreaseTextButton.click();
+  const reversedTextStep = parseFloat(frame.contentWindow.getComputedStyle(doc.body).fontSize);
+  for (let click = 0; click < 20; click++) increaseTextButton.click();
+  check('Text resizer changes repeatedly and stops at both limits', isAtMin && firstTextStep > minTextSize && secondTextStep > firstTextStep && Math.abs(reversedTextStep - firstTextStep) < .1 && doc.documentElement.dataset.textScale === '160' && increaseTextButton.disabled);
+  doc.querySelector('[data-size-reset]').click();
+  check('Reset restores default size and enables both controls', doc.documentElement.dataset.textScale === '100' && !increaseTextButton.disabled && !decreaseTextButton.disabled && frame.contentWindow.localStorage.getItem('p3h-text-size') === '100');
+  doc = await load('index.html?lang=en');
+  check('Default size persists after reloading', doc.documentElement.dataset.textScale === '100');
+  check('Home does not contain the journey chooser', !doc.querySelector('.journey-start'));
+  check('The journey page replaces Caregiver support in navigation', doc.querySelector('[data-page-link="journey"]') && !doc.querySelector('[data-page-link="assistance"]'));
+  check('Navigation and buttons stay in the current tab', [...doc.querySelectorAll('nav a, .button, .brand, .skip-link')].every(link => !link.target));
+  doc = await load('caregiving-journey.html?lang=en');
+  check('The separate page contains all three starting stages', doc.querySelectorAll('.journey-card').length === 3 && doc.querySelector('#choose-your-stage'));
+  const youngStyle = frame.contentWindow.getComputedStyle(doc.querySelector('.journey-young'));
+  const stageStyle = frame.contentWindow.getComputedStyle(doc.querySelector('.journey-card'));
+  check('Young caregiver callout matches the stage card border', doc.querySelector('.journey-young').classList.contains('card') && youngStyle.borderTopWidth === stageStyle.borderTopWidth && youngStyle.borderTopColor === stageStyle.borderTopColor && youngStyle.borderRadius === stageStyle.borderRadius);
+  doc.querySelector('.journey-card .button').click(); await tick();
+  check('Starting-stage buttons link to the matching guide', frame.contentWindow.location.hash === '#preparing');
+  doc = await load('resources.html?lang=en#financial-support');
+  check('Grant bookmark opens the migrated catalogue', doc.querySelector('#financial-support').open);
+  doc.querySelector('[data-grant-filter="training"]').click();
+  check('Grant filter shows training grants', [...doc.querySelectorAll('.grant-card')].filter(card => !card.hidden).length === 2);
+  doc.querySelector('[data-grant-filter="all"]').click();
+  doc.querySelector('#other-assistance').open = true;
+  doc.querySelector('[data-scheme-filter="food"]').click();
+  check('Services filter remains independent', [...doc.querySelectorAll('.scheme-card')].filter(card => !card.hidden).length === 2);
+  check('Service filtering does not hide financial grants', [...doc.querySelectorAll('.financial-support .grant-category')].every(category => !category.hidden));
+  for (const [page, id] of [['resources.html', 'daily-living'], ['resources.html', 'training-programmes'], ['index.html', 'support-3'], ['index.html', 'who-we-help']]) {
+    doc = await load(`${page}#${id}`);
+    const target = doc.getElementById(id);
+    check(`Bookmark ${id} reveals its section`, target.getClientRects().length > 0);
+    if (target.matches('details')) check(`Bookmark ${id} expands content`, target.open);
+  }
+  for (const [path, id] of [['how-we-help.html', 'financial-support'], ['programmes.html#training-programmes', 'training-programmes'], ['streams/stream-2.html', 'support-2']]) {
+    doc = await load(path);
+    check(`Old URL ${path} displays relevant content`, doc.getElementById(id).getClientRects().length > 0);
+    check(`Old URL ${path} has canonical navigation`, doc.querySelectorAll('.main-nav a').length === 6);
+  }
+  doc = await load('index.html#about');
+  check('About bookmark opens partner details', doc.querySelector('#about').open);
+  for (const page of ['index.html', 'activities.html', 'eligibility.html', 'resources.html', 'contact.html', 'caregiving-journey.html']) {
+    doc = await load(page);
+    check(`${page} fits viewport`, doc.documentElement.scrollWidth <= frame.contentWindow.innerWidth + 1);
+    check(`${page} highlights one destination`, doc.querySelectorAll('.main-nav [aria-current="page"]').length === 1);
+    if (frame.contentWindow.innerWidth < 1100) {
+      const toggle = doc.querySelector('.menu-toggle'); toggle.click();
+      check(`${page} mobile menu opens`, toggle.getAttribute('aria-expanded') === 'true');
+      doc.dispatchEvent(new frame.contentWindow.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      check(`${page} Escape closes mobile menu`, toggle.getAttribute('aria-expanded') === 'false');
+    }
+  }
+  doc = await load('caregiving-journey.html?lang=zh#young-caregivers');
+  check('Chinese deep link selects Chinese', doc.documentElement.lang === 'zh-Hans-SG' && !doc.querySelector('#young-caregivers [data-language="zh"]').hidden);
+  const bookmarkedSection = doc.querySelector('#young-caregivers').getBoundingClientRect();
+  check('Chinese bookmark scrolls to the requested stage', bookmarkedSection.top >= 0 && bookmarkedSection.top < frame.contentWindow.innerHeight / 2);
+  check('Shared Chinese language button has correct encoding', doc.querySelector('[data-language-button="zh"]').textContent === '\u4e2d\u6587');
+  check('Inactive language is hidden', [...doc.querySelectorAll('[data-language="en"]')].every(node => node.hidden));
+  doc.querySelector('[data-language-button="en"]').click();
+  check('Language switch preserves section bookmark', frame.contentWindow.location.hash === '#young-caregivers' && frame.contentWindow.location.search.includes('lang=en'));
+  check('Language switch updates screen-reader language', doc.documentElement.lang === 'en-SG');
+  for (let click = 0; click < 6; click++) doc.querySelector('[data-size-action="increase"]').click();
+  check('Maximum text size fits viewport', doc.documentElement.scrollWidth <= frame.contentWindow.innerWidth + 1);
+  doc = await load('resources.html');
+  check('Text preference persists between pages', doc.documentElement.dataset.textScale === '160');
+  check('Maximum-size resources page fits viewport', doc.documentElement.scrollWidth <= frame.contentWindow.innerWidth + 1);
+  const detail = doc.querySelector('details');
+  detail.open = false;
+  frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('beforeprint'));
+  check('Printing expands FAQs', [...doc.querySelectorAll('main details')].every(node => node.open));
+  frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('afterprint'));
+  check('Printing restores collapsed FAQs', !detail.open);
+  for (let click = 0; click < 6; click++) doc.querySelector('[data-size-action="decrease"]').click();
+  frame.contentWindow.localStorage.removeItem('p3h-language');
+  document.querySelector('#results').textContent = results.join('\n') + `\n\n${results.filter(result => result.startsWith('PASS')).length}/${results.length} passed`;
+  document.title = results.some(result => result.startsWith('FAIL')) ? 'FAIL: P3H navigation' : 'PASS: P3H navigation';
+})().catch(error => { document.querySelector('#results').textContent = 'FAIL: ' + error.stack; document.title = 'FAIL: P3H navigation'; });
+</script></body></html>
